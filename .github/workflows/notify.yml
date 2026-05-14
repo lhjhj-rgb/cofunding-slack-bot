@@ -1,0 +1,56 @@
+  name: 즉시할인 코펀딩 승인 알림
+
+  on:
+    schedule:
+      # 매주 월요일 KST 14:00 (= UTC 05:00)
+      - cron: '0 5 * * 1'
+      # 매주 화~금 KST 13:00 (= UTC 04:00)
+      - cron: '0 4 * * 2-5'
+    workflow_dispatch:   # Actions 탭에서 수동 실행 (테스트용 버튼)
+
+  jobs:
+    notify:
+      runs-on: ubuntu-latest
+      steps:
+        - name: Post to Slack
+          env:
+            SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          run: |
+            curl -X POST \
+              -H 'Content-Type: application/json; charset=utf-8' \
+              --data @- "$SLACK_WEBHOOK_URL" <<'EOF'
+            {
+              "blocks": [
+                {
+                  "type": "header",
+                  "text": {
+                    "type": "plain_text",
+                    "text": "📢 즉시할인 코펀딩 승인 알림",
+                    "emoji": true
+                  }
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "안녕하세요 :wave:\n*승인 대기중인 코펀딩 건이 있는지 확인 부탁드립니다.*"
+                  }
+                },
+                {
+                  "type": "actions",
+                  "elements": [
+                    {
+                      "type": "button",
+                      "text": {
+                        "type": "plain_text",
+                        "text": "어드민에서 확인하기",
+                        "emoji": true
+                      },
+                      "url": "https://instant-discount.admin-bff.baemin.in/cofunding?displayStatus=APPROVE_REQUEST",
+                      "style": "primary"
+                    }
+                  ]
+                }
+              ]
+            }
+            EOF
